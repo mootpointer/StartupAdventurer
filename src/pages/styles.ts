@@ -57,10 +57,12 @@ export const Heading = styled.h1`
 `;
 
 export const Message = styled.p`
+	background: rgba(0, 12, 36, 0.85);
 	font-size: 18px;
 	line-height: 1.5;
 	margin: 48px auto;
 	max-width: 640px;
+	padding: 20px;
 	text-align: center;
 `;
 

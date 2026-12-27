@@ -3,14 +3,14 @@ import React, { FormEvent, Fragment, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import Character from "@/components/Character";
 import StartOver from "@/components/StartOver";
-import Checkmark from "@/components/StatPanels/checkmark";
+import Checkmark from "@/graphics/checkmark";
 import StepperFooter from "@/components/Stepper/StepperFooter";
 import Floorlight from "@/graphics/floorlight";
 import Lightbeam from "@/graphics/lightbeam";
 import { IStoreState } from "@/interfaces/IStoreState";
 import { profileActions } from "@/redux/profile";
 import { useTeam } from "@/team";
-import { Spotlight, StatsWrapper } from "@/views/Stats/styles";
+import { Side, Spotlight, StageLayout } from "@/views/Strengths/styles";
 import { AddQuest, Quest, QuestList, QuestPanel, Title } from "./styles";
 
 const Quests = () => {
@@ -48,7 +48,9 @@ const Quests = () => {
 
 	const listed = [
 		...projects,
-		...quests.filter((q) => !projects.some((p) => p.name === q.project)).map((q) => ({ name: q.project, description: "" })),
+		...quests
+			.filter((q) => !projects.some((p) => p.name === q.project))
+			.map((q) => ({ name: q.project, description: "" })),
 	];
 
 	const beforeNext = async () => {
@@ -79,51 +81,53 @@ const Quests = () => {
 				<Floorlight className="floorlight" />
 			</Spotlight>
 			<StartOver />
-			<StatsWrapper>
+			<StageLayout>
 				<Character />
-				<QuestPanel className="quest-panel">
-					<Title>Choose your quests</Title>
-					<QuestList>
-						{listed.map(({ name, description }) => {
-							const quest = quests.find((q) => q.project === name);
-							return (
-								<Quest key={name} $selected={!!quest}>
-									<button aria-pressed={!!quest} onClick={() => toggle(name)}>
-										<span className="check">
-											<Checkmark />
-										</span>
-										<span>
-											{name}
-											{description && <small>{description}</small>}
-										</span>
-									</button>
-									{quest && (
-										<input
-											aria-label={`Your part in ${name}`}
-											placeholder="What was your part?"
-											maxLength={200}
-											value={quest.contribution}
-											onChange={(e) =>
-												update(quests.map((q) => (q === quest ? { ...q, contribution: e.target.value } : q)))
-											}
-										/>
-									)}
-								</Quest>
-							);
-						})}
-					</QuestList>
-					<AddQuest onSubmit={add}>
-						<input
-							aria-label="Another quest"
-							placeholder="Add another quest"
-							maxLength={80}
-							value={custom}
-							onChange={(e) => setCustom(e.target.value)}
-						/>
-						<button disabled={!custom.trim()}>Add</button>
-					</AddQuest>
-				</QuestPanel>
-			</StatsWrapper>
+				<Side>
+					<QuestPanel className="quest-panel">
+						<Title>Choose your quests</Title>
+						<QuestList>
+							{listed.map(({ name, description }) => {
+								const quest = quests.find((q) => q.project === name);
+								return (
+									<Quest key={name} $selected={!!quest}>
+										<button aria-pressed={!!quest} onClick={() => toggle(name)}>
+											<span className="check">
+												<Checkmark />
+											</span>
+											<span>
+												{name}
+												{description && <small>{description}</small>}
+											</span>
+										</button>
+										{quest && (
+											<input
+												aria-label={`Your part in ${name}`}
+												placeholder="What was your part?"
+												maxLength={200}
+												value={quest.contribution}
+												onChange={(e) =>
+													update(quests.map((q) => (q === quest ? { ...q, contribution: e.target.value } : q)))
+												}
+											/>
+										)}
+									</Quest>
+								);
+							})}
+						</QuestList>
+						<AddQuest onSubmit={add}>
+							<input
+								aria-label="Another quest"
+								placeholder="Add another quest"
+								maxLength={80}
+								value={custom}
+								onChange={(e) => setCustom(e.target.value)}
+							/>
+							<button disabled={!custom.trim()}>Add</button>
+						</AddQuest>
+					</QuestPanel>
+				</Side>
+			</StageLayout>
 			<StepperFooter nextHtml="All done!" beforeNext={beforeNext} />
 		</Fragment>
 	);

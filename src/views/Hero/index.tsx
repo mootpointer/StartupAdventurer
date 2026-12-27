@@ -11,7 +11,7 @@ import { Field, HeroForm, Title } from "./styles";
 const Hero = () => {
 	const dispatch = useDispatch();
 	const { roles } = useTeam();
-	const { name, role, motto } = useSelector((store: IStoreState) => store.profile);
+	const { name, role } = useSelector((store: IStoreState) => store.profile);
 
 	useEffect(() => {
 		anime({
@@ -51,14 +51,6 @@ const Hero = () => {
 							<option key={option} value={option} />
 						))}
 					</datalist>
-				</Field>
-				<Field className="hero-field">
-					Your battle cry (optional)
-					<input
-						maxLength={140}
-						value={motto}
-						onChange={(e) => dispatch(profileActions.updateProfile({ motto: e.target.value }))}
-					/>
 				</Field>
 			</HeroForm>
 			<StepperFooter nextHtml="Next, build your look" nextDisabled={!name.trim()} />

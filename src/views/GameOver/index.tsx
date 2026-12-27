@@ -7,7 +7,7 @@ import { characterActions } from "@/redux/character";
 import { profileActions } from "@/redux/profile";
 import { navigate } from "@/router";
 import { uiActions } from "@/redux/ui";
-import { statsActions } from "@/redux/stats";
+import { strengthsActions } from "@/redux/strengths";
 
 const GameOver = () => {
 	const dispatch: Dispatch = useDispatch();
@@ -16,7 +16,7 @@ const GameOver = () => {
 		dispatch(characterActions.resetCharacter());
 		dispatch(profileActions.resetProfile());
 		dispatch(uiActions.resetUi());
-		dispatch(statsActions.resetStats());
+		dispatch(strengthsActions.resetStrengths());
 		navigate("/");
 	};
 

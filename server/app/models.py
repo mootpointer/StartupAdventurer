@@ -4,9 +4,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
-MAX_SKILLS = 4
-SKILL_POINTS = 30
-
+from .settings import TeamConfig
 
 def _text(max_length: int, min_length: int = 0):
     return Annotated[str, StringConstraints(strip_whitespace=True, min_length=min_length, max_length=max_length)]
@@ -48,10 +46,15 @@ class Appearance(Strict):
     accessories: list[StyleName] = Field(default_factory=list, max_length=60)
 
 
-class GradedSkill(Strict):
+class Strength(Strict):
     name: _text(60, 1)
-    badge: StyleName | None = None
-    level: int = Field(ge=0, le=SKILL_POINTS)
+    level: int | None = Field(default=None, ge=0)
+    note: _text(200) | None = None
+
+
+class Strengths(Strict):
+    set: StyleName
+    entries: list[Strength] = Field(min_length=1, max_length=10)
 
 
 class Quest(Strict):
@@ -62,34 +65,59 @@ class Quest(Strict):
 class CharacterIn(Strict):
     name: _text(60, 1)
     role: _text(60) = ""
-    motto: _text(140) = ""
     appearance: Appearance
-    skills: list[GradedSkill] = Field(min_length=1, max_length=MAX_SKILLS)
+    strengths: list[Strengths] = Field(default_factory=list, max_length=20)
+    featured_set: StyleName | None = None
     quests: list[Quest] = Field(default_factory=list, max_length=30)
 
     @model_validator(mode="after")
-    def check_totals(self):
-        if sum(s.level for s in self.skills) > SKILL_POINTS:
-            raise ValueError(f"at most {SKILL_POINTS} skill points can be spent")
-        for label, names in (
-            ("skill", [s.name for s in self.skills]),
-            ("project", [q.project for q in self.quests]),
-        ):
+    def check_consistency(self):
+        lists = [("project", [q.project for q in self.quests]), ("strength set", [s.set for s in self.strengths])]
+        lists += [("strength", [e.name for e in s.entries]) for s in self.strengths]
+        for label, names in lists:
             if len(set(names)) != len(names):
                 raise ValueError(f"each {label} can only be listed once")
+        if self.featured_set and self.featured_set not in [s.set for s in self.strengths]:
+            raise ValueError("the featured set has not been filled in")
         return self
+
+    def check_against(self, team: TeamConfig) -> None:
+        """Raise ValueError if the strengths don't follow the rules of the team's strength sets."""
+        sets = {s.id: s for s in team.strength_sets}
+        for filled in self.strengths:
+            rules = sets.get(filled.set)
+            if not rules:
+                raise ValueError(f"This team doesn't use '{filled.set}'.")
+            if len(filled.entries) > rules.choose:
+                raise ValueError(f"Choose at most {rules.choose} for {rules.name}.")
+            unknown = {e.name for e in filled.entries} - set(rules.option_names)
+            if unknown:
+                raise ValueError(f"{rules.name} doesn't include {', '.join(sorted(unknown))}.")
+            if rules.format == "points":
+                if sum(e.level or 0 for e in filled.entries) > rules.points:
+                    raise ValueError(f"{rules.name} has {rules.points} points to spend.")
+            elif any(e.level is not None for e in filled.entries):
+                raise ValueError(f"{rules.name} doesn't use points.")
 
 
 class KudosIn(Strict):
     from_name: _text(60, 1)
-    skill: _text(60, 1) | None = None
+    strength_set: StyleName | None = None
+    strength: _text(60, 1) | None = None
     message: _text(500, 1)
+
+    @model_validator(mode="after")
+    def check_strength(self):
+        if bool(self.strength_set) != bool(self.strength):
+            raise ValueError("a strength needs the set it belongs to")
+        return self
 
 
 class KudosOut(BaseModel):
     id: UUID
     from_name: str
-    skill: str | None
+    strength_set: str | None
+    strength: str | None
     message: str
     created_at: datetime
 
@@ -98,9 +126,9 @@ class CharacterOut(BaseModel):
     id: UUID
     name: str
     role: str
-    motto: str
     appearance: dict
-    skills: list[GradedSkill]
+    strengths: list[Strengths]
+    featured_set: str | None
     quests: list[Quest]
     kudos: list[KudosOut]
     created_at: datetime

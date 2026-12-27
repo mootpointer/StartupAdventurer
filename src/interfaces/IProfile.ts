@@ -1,5 +1,5 @@
 import { IAppearance } from "./ICharacter";
-import { IGradedStat } from "./IStats";
+import { IStrengths } from "./IStrengths";
 
 export interface IQuest {
 	project: string;
@@ -11,21 +11,22 @@ export interface IProfile {
 	id?: string;
 	name: string;
 	role: string;
-	motto: string;
 	quests: IQuest[];
 }
 
 export interface IKudos {
 	id: string;
 	from_name: string;
-	skill: string | null;
+	strength_set: string | null;
+	strength: string | null;
 	message: string;
 	created_at: string;
 }
 
 export interface ISavedCharacter extends Required<IProfile> {
 	appearance: IAppearance;
-	skills: IGradedStat[];
+	strengths: IStrengths[];
+	featured_set: string | null;
 	kudos: IKudos[];
 	created_at: string;
 }

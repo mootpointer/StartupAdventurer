@@ -1,4 +1,4 @@
-import { IColorSet } from "./Colors"
+import { IColorSet } from "./Colors";
 
 /** How a character looks. This is what gets saved. */
 export interface IAppearance {
@@ -23,17 +23,16 @@ export interface ICharacter extends IAppearance {
 	viewedOptionTabs: string[];
 }
 
-export type TopStyle = "hoodie" | "jacket" | "tshirt" | "shirt"
-export type ColoredBottomStyle = "pants" | "maxiSkirt" | "miniSkirt"
-export type OtherBottomStyle = "kilt" | "prosthetic" | "bathrobe" | "dress"
-export type BottomStyle = ColoredBottomStyle | OtherBottomStyle
-
+export type TopStyle = "hoodie" | "jacket" | "tshirt" | "shirt";
+export type ColoredBottomStyle = "pants" | "maxiSkirt" | "miniSkirt";
+export type OtherBottomStyle = "kilt" | "prosthetic" | "bathrobe" | "dress";
+export type BottomStyle = ColoredBottomStyle | OtherBottomStyle;
 
 export interface IStyledSelection<Styles> {
-	style: Styles,
-	color?: IColorSet
+	style: Styles;
+	color?: IColorSet;
 }
 
 export interface IColoredSelection {
-	color?: IColorSet
+	color?: IColorSet;
 }

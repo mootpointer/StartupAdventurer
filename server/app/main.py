@@ -21,12 +21,12 @@ log = logging.getLogger("uvicorn.error")
 SCHEMA = (Path(__file__).parent / "schema.sql").read_text()
 
 SELECT_CHARACTERS = """
-    SELECT c.id, c.name, c.role, c.motto, c.appearance, c.skills, c.created_at,
+    SELECT c.id, c.name, c.role, c.appearance, c.strengths, c.featured_set, c.created_at,
         COALESCE((SELECT jsonb_agg(jsonb_build_object('project', q.project, 'contribution', q.contribution)
                     ORDER BY q.position)
                   FROM quests q WHERE q.character_id = c.id), '[]') AS quests,
-        COALESCE((SELECT jsonb_agg(jsonb_build_object('id', k.id, 'from_name', k.from_name, 'skill', k.skill,
-                    'message', k.message, 'created_at', k.created_at) ORDER BY k.created_at DESC)
+        COALESCE((SELECT jsonb_agg(jsonb_build_object('id', k.id, 'from_name', k.from_name, 'strength_set', k.strength_set,
+                    'strength', k.strength, 'message', k.message, 'created_at', k.created_at) ORDER BY k.created_at DESC)
                   FROM kudos k WHERE k.character_id = c.id), '[]') AS kudos
     FROM characters c
 """
@@ -87,6 +87,17 @@ def fetch(db: Connection, character_id: UUID) -> dict:
     return row
 
 
+def follows_team_rules(character: CharacterIn) -> CharacterIn:
+    try:
+        character.check_against(get_settings().team)
+    except ValueError as error:
+        raise HTTPException(422, str(error))
+    return character
+
+
+ValidCharacter = Annotated[CharacterIn, Depends(follows_team_rules)]
+
+
 def save_quests(db: Connection, character_id: UUID, character: CharacterIn) -> None:
     db.execute("DELETE FROM quests WHERE character_id = %s", (character_id,))
     with db.cursor() as cur:
@@ -100,9 +111,9 @@ def columns(character: CharacterIn) -> tuple:
     return (
         character.name,
         character.role,
-        character.motto,
         Jsonb(character.appearance.model_dump(exclude_none=True)),
-        Jsonb([s.model_dump(exclude_none=True) for s in character.skills]),
+        Jsonb([s.model_dump(exclude_none=True) for s in character.strengths]),
+        character.featured_set,
     )
 
 
@@ -128,10 +139,10 @@ def list_characters(db: Db) -> list[CharacterOut]:
 
 
 @api.post("/characters", status_code=201)
-def create_character(character: CharacterIn, db: Db) -> CharacterCreated:
+def create_character(character: ValidCharacter, db: Db) -> CharacterCreated:
     token = secrets.token_urlsafe(24)
     row = db.execute(
-        "INSERT INTO characters (name, role, motto, appearance, skills, edit_token_hash)"
+        "INSERT INTO characters (name, role, appearance, strengths, featured_set, edit_token_hash)"
         " VALUES (%s, %s, %s, %s, %s, %s) RETURNING id",
         (*columns(character), hash_token(token)),
     ).fetchone()
@@ -145,9 +156,9 @@ def get_character(character_id: UUID, db: Db) -> CharacterOut:
 
 
 @api.put("/characters/{character_id}", dependencies=[Depends(require_owner)])
-def update_character(character_id: UUID, character: CharacterIn, db: Db) -> CharacterOut:
+def update_character(character_id: UUID, character: ValidCharacter, db: Db) -> CharacterOut:
     db.execute(
-        "UPDATE characters SET name = %s, role = %s, motto = %s, appearance = %s, skills = %s, updated_at = now()"
+        "UPDATE characters SET name = %s, role = %s, appearance = %s, strengths = %s, featured_set = %s, updated_at = now()"
         " WHERE id = %s",
         (*columns(character), character_id),
     )
@@ -164,8 +175,9 @@ def delete_character(character_id: UUID, db: Db) -> None:
 def add_kudos(character_id: UUID, kudos: KudosIn, db: Db) -> KudosOut:
     fetch(db, character_id)
     return db.execute(
-        "INSERT INTO kudos (character_id, from_name, skill, message) VALUES (%s, %s, %s, %s) RETURNING *",
-        (character_id, kudos.from_name, kudos.skill, kudos.message),
+        "INSERT INTO kudos (character_id, from_name, strength_set, strength, message)"
+        " VALUES (%s, %s, %s, %s, %s) RETURNING *",
+        (character_id, kudos.from_name, kudos.strength_set, kudos.strength, kudos.message),
     ).fetchone()
 
 

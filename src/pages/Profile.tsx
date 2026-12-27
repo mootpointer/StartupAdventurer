@@ -8,6 +8,7 @@ import Logo from "@/components/Logo";
 import { ISavedCharacter } from "@/interfaces/IProfile";
 import { navigate } from "@/router";
 import { makeSticker, stickerFileName } from "@/sticker";
+import { badgeFor, filledSets } from "@/strengths";
 import { useTeam } from "@/team";
 import { colors } from "@/utils/style-utils";
 import Link from "./Link";
@@ -61,7 +62,7 @@ const Powers = styled.ul`
 	}
 
 	span:first-child {
-		grid-row: span 2;
+		align-self: start;
 		height: 48px;
 	}
 
@@ -70,7 +71,7 @@ const Powers = styled.ul`
 	}
 
 	meter {
-		grid-column: 2 / -1;
+		display: block;
 		height: 14px;
 		width: 100%;
 	}
@@ -107,9 +108,9 @@ const Entries = styled.ul`
 `;
 
 const KudosForm = ({ character, onAdded }: { character: ISavedCharacter; onAdded: () => Promise<void> }) => {
-	const { skills } = useTeam();
+	const { strength_sets: sets } = useTeam();
 	const [from, setFrom] = useState(localStorage.getItem(FROM) || "");
-	const [skill, setSkill] = useState("");
+	const [strength, setStrength] = useState("");
 	const [message, setMessage] = useState("");
 	const [sending, setSending] = useState(false);
 	const [error, setError] = useState("");
@@ -119,10 +120,12 @@ const KudosForm = ({ character, onAdded }: { character: ISavedCharacter; onAdded
 		setSending(true);
 		setError("");
 		try {
-			await addKudos(character.id, { from_name: from, skill: skill || null, message });
+			// Two sets can share a name, such as "Empathy", so the choice carries both.
+			const [strength_set, name] = strength ? JSON.parse(strength) : [null, null];
+			await addKudos(character.id, { from_name: from, strength_set, strength: name, message });
 			localStorage.setItem(FROM, from);
 			setMessage("");
-			setSkill("");
+			setStrength("");
 			await onAdded();
 		} catch (e) {
 			setError((e as Error).message);
@@ -133,11 +136,19 @@ const KudosForm = ({ character, onAdded }: { character: ISavedCharacter; onAdded
 	return (
 		<form onSubmit={submit}>
 			<Field>
-				A superpower you've seen in {character.name}
-				<select value={skill} onChange={(e) => setSkill(e.target.value)}>
+				A strength you've seen in {character.name}
+				<select value={strength} onChange={(e) => setStrength(e.target.value)}>
 					<option value="">Just saying thanks</option>
-					{skills.map(({ name }) => (
-						<option key={name}>{name}</option>
+					{sets.map(({ id, name, groups }) => (
+						<optgroup key={id} label={name}>
+							{groups
+								.flatMap(({ options }) => options)
+								.map((option) => (
+									<option key={option.name} value={JSON.stringify([id, option.name])}>
+										{option.name}
+									</option>
+								))}
+						</optgroup>
 					))}
 				</select>
 			</Field>
@@ -160,6 +171,7 @@ const KudosForm = ({ character, onAdded }: { character: ISavedCharacter; onAdded
 const Profile = ({ id }: { id: string }) => {
 	const [character, setCharacter] = useState<ISavedCharacter>();
 	const [error, setError] = useState("");
+	const { strength_sets: sets } = useTeam();
 	const mine = isMine(id);
 
 	const load = () => getCharacter(id).then(setCharacter);
@@ -203,7 +215,7 @@ const Profile = ({ id }: { id: string }) => {
 		);
 	}
 
-	const { name, role, motto, appearance, skills, quests, kudos } = character;
+	const { name, role, appearance, strengths, featured_set, quests, kudos } = character;
 
 	const downloadSticker = attempt(async () => {
 		const { url } = await makeSticker(appearance);
@@ -226,7 +238,6 @@ const Profile = ({ id }: { id: string }) => {
 					</Portrait>
 					<Heading>{name}</Heading>
 					{role && <p>{role}</p>}
-					{motto && <Prose>“{motto}”</Prose>}
 					<Actions>
 						<Button onClick={downloadSticker} $primary>
 							Download sticker
@@ -250,27 +261,33 @@ const Profile = ({ id }: { id: string }) => {
 					)}
 				</Panel>
 				<Column>
-					<Panel>
-						<h2>Superpowers</h2>
-						<Powers>
-							{skills.map((skill) => {
-								const seen = kudos.filter((k) => k.skill === skill.name).length;
-								return (
-									<li key={skill.name}>
-										<span>
-											<Badge name={skill.badge} />
-										</span>
-										<div>
-											{skill.name}
-											{!!seen && <small> · seen by {seen}</small>}
-										</div>
-										<span>{skill.level}</span>
-										<meter min={0} max={30} value={skill.level} aria-label={`${skill.name} level`} />
-									</li>
-								);
-							})}
-						</Powers>
-					</Panel>
+					{filledSets({ strengths, featured_set }, sets).map(({ set, entries, definition }) => (
+						<Panel key={set}>
+							<h2>{definition?.name || set}</h2>
+							<Powers>
+								{entries.map(({ name: strength, level, note }, index) => {
+									const seen = kudos.filter((k) => k.strength_set === set && k.strength === strength).length;
+									return (
+										<li key={strength}>
+											<span>
+												<Badge name={badgeFor(definition, strength)} />
+											</span>
+											<div>
+												{definition?.format === "ranked" && `${index + 1}. `}
+												{strength}
+												{!!seen && <small> · seen by {seen}</small>}
+												{note && <Prose>{note}</Prose>}
+												{definition?.format === "points" && (
+													<meter min={0} max={definition.points} value={level || 0} aria-label={`${strength} points`} />
+												)}
+											</div>
+											{definition?.format === "points" && <span>{level}</span>}
+										</li>
+									);
+								})}
+							</Powers>
+						</Panel>
+					))}
 					{!!quests.length && (
 						<Panel>
 							<h2>Quests completed</h2>
@@ -289,7 +306,7 @@ const Profile = ({ id }: { id: string }) => {
 						<Entries>
 							{kudos.map((k) => (
 								<li key={k.id}>
-									{k.skill && <h3>{k.skill}</h3>}
+									{k.strength && <h3>{k.strength}</h3>}
 									<Prose>{k.message}</Prose>
 									<small>
 										{k.from_name}

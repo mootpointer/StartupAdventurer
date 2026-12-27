@@ -14,7 +14,7 @@ export const Title = styled.h1`
 	color: ${colors.white};
 	font-size: 190px;
 	font-weight: normal;
-	margin: 0 0 160px;
+	margin: 0 0 380px;
 	text-align: center;
 `;
 

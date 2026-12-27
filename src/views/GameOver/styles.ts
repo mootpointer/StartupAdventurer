@@ -34,11 +34,11 @@ interface IButtonProps {
 
 export const Button = styled.button<IButtonProps>`
 	align-items: center;
-	background-color: ${props => (props.primary ? colors.green : colors.white)};
-	border: 7px solid ${props => (props.primary ? colors.darkGreen : colors.lightGrey)};
+	background-color: ${(props) => (props.primary ? colors.green : colors.white)};
+	border: 7px solid ${(props) => (props.primary ? colors.darkGreen : colors.lightGrey)};
 	border-radius: 0;
 	box-shadow: 0px 7px 0px ${colors.darkBlue};
-	color: ${props => (props.primary ? colors.white : colors.black)};
+	color: ${(props) => (props.primary ? colors.white : colors.black)};
 	font-size: 60px;
 	display: flex;
 	height: 176px;
@@ -49,6 +49,6 @@ export const Button = styled.button<IButtonProps>`
 	width: 1090px;
 
 	&:active {
-		background-color: ${props => (props.primary ? colors.darkGreen : colors.lightGrey)};
+		background-color: ${(props) => (props.primary ? colors.darkGreen : colors.lightGrey)};
 	}
 `;

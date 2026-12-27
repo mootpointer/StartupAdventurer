@@ -1,3 +1,4 @@
+import json
 import os
 
 import psycopg
@@ -14,17 +15,38 @@ if not DATABASE_URL:
 HEADERS = {"X-Team-Passcode": "sesame"}
 
 
+TEAM = {
+    "name": "Testers",
+    "strength_sets": [
+        {"id": id, "name": id, "format": id, "choose": 2, "points": 30, "groups": [{"options": options}]}
+        for id, options in {
+            "pick": [{"name": "Empathy"}, {"name": "Grit"}],
+            "ranked": [{"name": "Empathy"}, {"name": "Focus"}, {"name": "Input"}],
+            "points": [{"name": "Speed"}, {"name": "Wisdom"}],
+        }.items()
+    ],
+}
+
+
+def strengths(set_id, *entries):
+    return {"set": set_id, "entries": list(entries)}
+
+
 def character(**changes):
     return {
         "name": "Ada",
         "role": "Engineer",
-        "motto": "Onwards",
         "appearance": {
             "skinColor": {"name": "skin-leo", "palette": ["#A46135", "#894D2F"]},
             "tops": {"tshirt": {"name": "t-shirt-leo", "palette": ["#fff"]}},
             "accessories": ["books"],
         },
-        "skills": [{"name": "Grit", "badge": "grit", "level": 20}, {"name": "Vision", "badge": "vision", "level": 10}],
+        "strengths": [
+            strengths("ranked", {"name": "Focus"}, {"name": "Empathy"}),
+            strengths("points", {"name": "Speed", "level": 20}, {"name": "Wisdom", "level": 10}),
+            strengths("pick", {"name": "Empathy", "note": "I listen first"}),
+        ],
+        "featured_set": "points",
         "quests": [{"project": "Zeta", "contribution": "Led it"}, {"project": "Alpha"}],
         **changes,
     }
@@ -34,6 +56,8 @@ def character(**changes):
 def client(monkeypatch, tmp_path):
     (tmp_path / "dist").mkdir()
     (tmp_path / "dist" / "index.html").write_text("the site")
+    (tmp_path / "team.json").write_text(json.dumps(TEAM))
+    monkeypatch.setenv("TEAM_CONFIG", str(tmp_path / "team.json"))
     (tmp_path / "secret.txt").write_text("secret")
     monkeypatch.setenv("DATABASE_URL", DATABASE_URL)
     monkeypatch.setenv("TEAM_PASSCODE", "sesame")
@@ -62,13 +86,18 @@ def test_passcode_guards_everything_but_the_session(client):
     assert client.post("/api/characters", json=character(), headers=wrong).status_code == 401
 
 
-def test_character_round_trip_keeps_look_skills_and_quest_order(client):
+def test_character_round_trip_keeps_look_strengths_and_quest_order(client):
     created = create(client)
     assert created["edit_token"]
     fetched = client.get(f"/api/characters/{created['id']}").json()
     assert "edit_token" not in fetched and "edit_token_hash" not in fetched
     assert fetched["appearance"] == character()["appearance"]
-    assert [s["level"] for s in fetched["skills"]] == [20, 10]
+    kept = [
+        {"set": s["set"], "entries": [{k: v for k, v in e.items() if v is not None} for e in s["entries"]]}
+        for s in fetched["strengths"]
+    ]
+    assert kept == character()["strengths"]
+    assert fetched["featured_set"] == "points"
     assert [q["project"] for q in fetched["quests"]] == ["Zeta", "Alpha"]
     assert client.get("/api/characters").json() == [fetched]
 
@@ -90,7 +119,7 @@ def test_kudos_survive_edits_and_can_be_removed_by_the_recipient(client):
     created = create(client)
     url = f"/api/characters/{created['id']}"
     owner = {"X-Edit-Token": created["edit_token"]}
-    kudos = client.post(f"{url}/kudos", json={"from_name": "Bo", "skill": "Grit", "message": "Legend"}).json()
+    kudos = client.post(f"{url}/kudos", json={"from_name": "Bo", "strength_set": "pick", "strength": "Grit", "message": "Legend"}).json()
     client.put(url, json=character(), headers=owner)
     assert client.get(url).json()["kudos"][0]["message"] == "Legend"
     assert client.delete(f"{url}/kudos/{kudos['id']}").status_code == 403
@@ -102,14 +131,34 @@ def test_kudos_survive_edits_and_can_be_removed_by_the_recipient(client):
     "changes",
     [
         {"name": "  "},
-        {"skills": [{"name": "Grit", "level": 31}]},
-        {"skills": [{"name": "Grit", "level": 20}, {"name": "Vision", "level": 11}]},
+        {"featured_set": "missing"},
+        {"strengths": [], "featured_set": "pick"},
+        {"strengths": [strengths("points", {"name": "Speed", "level": 20}, {"name": "Wisdom", "level": 11})]},
+        {"strengths": [strengths("ranked", {"name": "Empathy"}, {"name": "Focus"}, {"name": "Input"})]},
+        {"strengths": [strengths("ranked", {"name": "Grit"})]},
+        {"strengths": [strengths("ranked", {"name": "Focus", "level": 3})]},
+        {"strengths": [strengths("horoscope", {"name": "Leo"})]},
+        {"strengths": [strengths("pick", {"name": "Grit"}, {"name": "Grit"})]},
         {"quests": [{"project": "A"}, {"project": "A"}]},
         {"appearance": {"skinColor": {"name": "x", "palette": ["url(https://example.com)"]}}},
     ],
 )
 def test_invalid_characters_are_rejected(client, changes):
+    if "strengths" in changes:
+        changes = {"featured_set": None, **changes}
     assert client.post("/api/characters", json=character(**changes)).status_code == 422
+
+
+def test_strengths_are_optional(client):
+    created = create(client, strengths=[], featured_set=None)
+    assert created["strengths"] == [] and created["featured_set"] is None
+
+
+def test_the_shipped_team_config_is_valid(client, monkeypatch):
+    monkeypatch.delenv("TEAM_CONFIG")
+    get_settings.cache_clear()
+    team = client.get("/api/team").json()
+    assert [s["format"] for s in team["strength_sets"]] == ["pick", "ranked", "points"]
 
 
 def test_missing_character(client):

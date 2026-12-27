@@ -19,15 +19,15 @@ export const CharacterFigure = ({ appearance }: { appearance: IAppearance }) => 
 	const hasProsthetic = !!bottom && bottom.style && bottom.style === "prosthetic";
 
 	return (
-			<CharacterBase skinColors={skinColor && skinColor.palette} hasProsthetic={hasProsthetic}>
-				<Tops selected={tops} />
-				<Bottoms selected={bottom} />
-				<Shoes selectedShoes={shoes} />
-				<Accessories selectedAccessories={accessories} />
-				<Hair selected={hair} />
-				<Eyewear selected={eyewear} />
-				<FacialHair selected={facialHair} />
-			</CharacterBase>
+		<CharacterBase skinColors={skinColor && skinColor.palette} hasProsthetic={hasProsthetic}>
+			<Tops selected={tops} />
+			<Bottoms selected={bottom} />
+			<Shoes selectedShoes={shoes} />
+			<Accessories selectedAccessories={accessories} />
+			<Hair selected={hair} />
+			<Eyewear selected={eyewear} />
+			<FacialHair selected={facialHair} />
+		</CharacterBase>
 	);
 };
 

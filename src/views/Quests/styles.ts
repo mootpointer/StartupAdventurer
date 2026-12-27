@@ -8,7 +8,6 @@ export const QuestPanel = styled.div`
 	display: flex;
 	flex-direction: column;
 	height: 1968px;
-	margin-top: 236px;
 	padding: 100px 92px;
 	width: 1800px;
 	z-index: 9;

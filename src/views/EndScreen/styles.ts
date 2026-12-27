@@ -134,52 +134,6 @@ export const CardName = styled.div`
 	}
 `;
 
-export const Stats = styled.div`
-	display: flex;
-	flex-wrap: wrap;
-	justify-content: space-between;
-
-	.skill-container {
-		margin-bottom: 54px;
-		opacity: 0;
-		padding: 38px 0;
-		position: relative;
-		width: calc((100% - 54px) / 2);
-
-		.grading-buttons {
-			display: none;
-		}
-
-		.skill-icon {
-			flex: 0 0 80px;
-			height: 80px;
-			width: 80px;
-		}
-
-		.skill-name {
-			font-size: 50px;
-			letter-spacing: -2px;
-			line-height: 1;
-		}
-
-		.skill-points {
-			background-color: ${colors.white};
-			font-size: 60px;
-			margin: 0;
-			padding: 0 20px;
-			position: absolute;
-			top: -6px;
-			right: 20px;
-			transform: translateY(-50%);
-		}
-	}
-`;
-
-export const Stat = styled.div`
-	border: 7px solid ${colors.grey};
-	padding: 38px 36px;
-`;
-
 export const CtaArea = styled.div.attrs(() => ({
 	className: "cta-area",
 }))`
@@ -204,7 +158,6 @@ export const CtaArea = styled.div.attrs(() => ({
 			padding: 10px 25px;
 		}
 	}
-
 `;
 
 export const QRCodeContainer = styled.div`
@@ -228,7 +181,7 @@ export const EndButton = styled.button`
 	line-height: 1;
 	margin: 55px auto 0;
 	padding: 30px 30px 38px;
-	width: 739px;
+	width: 900px;
 `;
 
 const size = 30;
@@ -569,14 +522,14 @@ export const SpinnerContainer = styled.div.attrs(() => ({
 	display: flex;
 	height: 739px;
 	justify-content: center;
-	margin: 141px auto 0;
+	margin: 70px auto 0;
 	position: relative;
 	width: 739px;
 
 	&::after {
 		bottom: 45px;
 		color: ${colors.black};
-		content: "Generating QR code";
+		content: "Saving...";
 		display: block;
 		font-size: 50px;
 		position: absolute;
@@ -593,12 +546,5 @@ export const Spinner = styled.div`
 `;
 
 export const PublicUrl = styled.a`
-	color: #ffffff;
-	font-family: "Roboto", Arial, Helvetica, sans-serif;
-	font-style: normal;
-	font-weight: 500;
-	font-size: 70px;
-	line-height: 82px;
-	margin: 120px auto -95px !important;
-	text-align: center;
+	display: block;
 `;

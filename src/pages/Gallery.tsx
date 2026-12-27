@@ -5,6 +5,7 @@ import Badge from "@/components/Badge";
 import { CharacterFigure } from "@/components/Character";
 import Logo from "@/components/Logo";
 import { ISavedCharacter } from "@/interfaces/IProfile";
+import { badgeFor, filledSets } from "@/strengths";
 import { useTeam } from "@/team";
 import { colors } from "@/utils/style-utils";
 import Link from "./Link";
@@ -51,10 +52,18 @@ const Party = styled.ul`
 		font-size: 13px;
 		margin: 0 0 10px;
 	}
+
+	small {
+		display: block;
+		font-size: 11px;
+		line-height: 1.4;
+		margin-top: 8px;
+	}
 `;
 
 const Badges = styled.div`
 	display: flex;
+	flex-wrap: wrap;
 	gap: 6px;
 
 	span {
@@ -122,9 +131,7 @@ const Gallery = () => {
 			</TopBar>
 			<Heading>{team.name}</Heading>
 			{error && <Message role="alert">{error}</Message>}
-			{characters && !characters.length && (
-				<Message>No adventurers yet. Join the party to be the first!</Message>
-			)}
+			{characters && !characters.length && <Message>No adventurers yet. Join the party to be the first!</Message>}
 			{!!projects.length && (
 				<Filters role="group" aria-label="Filter by quest">
 					<button aria-pressed={!project} onClick={() => setProject(undefined)}>
@@ -138,24 +145,28 @@ const Gallery = () => {
 				</Filters>
 			)}
 			<Party>
-				{shown.map(({ id, name, role, appearance, skills }) => (
-					<li key={id}>
-						<Link href={`/c/${id}`}>
-							<Portrait aria-hidden>
-								<CharacterFigure appearance={appearance} />
-							</Portrait>
-							<h2>{name}</h2>
-							<p>{role}</p>
-							<Badges>
-								{skills.map((skill) => (
-									<span key={skill.name} title={skill.name}>
-										<Badge name={skill.badge} />
-									</span>
-								))}
-							</Badges>
-						</Link>
-					</li>
-				))}
+				{shown.map(({ id, name, role, appearance, strengths, featured_set }) => {
+					const [featured] = filledSets({ strengths, featured_set }, team.strength_sets);
+					return (
+						<li key={id}>
+							<Link href={`/c/${id}`}>
+								<Portrait aria-hidden>
+									<CharacterFigure appearance={appearance} />
+								</Portrait>
+								<h2>{name}</h2>
+								<p>{role}</p>
+								<Badges>
+									{featured?.entries.map((strength) => (
+										<span key={strength.name} title={strength.name}>
+											<Badge name={badgeFor(featured.definition, strength.name)} />
+										</span>
+									))}
+								</Badges>
+								{featured && <small>{featured.entries.map((strength) => strength.name).join(", ")}</small>}
+							</Link>
+						</li>
+					);
+				})}
 			</Party>
 		</Page>
 	);

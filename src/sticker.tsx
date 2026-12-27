@@ -11,7 +11,10 @@ const SCALE = 2;
 const MARGIN = 80;
 const WIDTH = 800 + MARGIN * 2;
 const HEIGHT = 1080 + MARGIN * 2;
-const BORDER = 24;
+/** A dark outline, one of the artwork's "pixels" thick, so that pale clothes stand out from the white border. */
+const OUTLINE = 10;
+const OUTLINE_COLOUR = "#1b1b2f";
+const BORDER = 32;
 const MAX_BORDER = 64;
 
 export interface ISticker {
@@ -40,6 +43,26 @@ const loadArtwork = (appearance: IAppearance) =>
 		image.onerror = () => reject(new Error("The character artwork could not be drawn."));
 		image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 	});
+
+/** The artwork's silhouette in the outline colour, grown by one of its pixels in each direction. */
+const outlineOf = (artwork: HTMLImageElement) => {
+	const { element, context } = canvas(WIDTH * SCALE, HEIGHT * SCALE);
+	context.imageSmoothingEnabled = false;
+	context.scale(SCALE, SCALE);
+	for (const [x, y] of [
+		[-OUTLINE, 0],
+		[OUTLINE, 0],
+		[0, -OUTLINE],
+		[0, OUTLINE],
+		[0, 0],
+	]) {
+		context.drawImage(artwork, MARGIN + x, MARGIN + y, 800, 1080);
+	}
+	context.globalCompositeOperation = "source-in";
+	context.fillStyle = OUTLINE_COLOUR;
+	context.fillRect(0, 0, WIDTH, HEIGHT);
+	return element;
+};
 
 /** Mark each pixel reachable from `start` for which `inside` holds. */
 const flood = (seen: Uint8Array, start: number, inside: (pixel: number) => boolean) => {
@@ -150,6 +173,7 @@ export const makeSticker = async (appearance: IAppearance): Promise<ISticker> =>
 	context.imageSmoothingEnabled = false;
 	context.scale(SCALE, SCALE);
 	context.drawImage(back.element, -left, -top);
+	context.drawImage(outlineOf(artwork), -left, -top, WIDTH, HEIGHT);
 	context.drawImage(artwork, MARGIN - left, MARGIN - top, 800, 1080);
 
 	const png = await new Promise<Blob | null>((resolve) => element.toBlob(resolve, "image/png"));
@@ -162,4 +186,9 @@ export const makeSticker = async (appearance: IAppearance): Promise<ISticker> =>
 };
 
 export const stickerFileName = (name: string) =>
-	`${name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "") || "adventurer"}-sticker.png`;
+	`${
+		name
+			.toLowerCase()
+			.replace(/[^\p{L}\p{N}]+/gu, "-")
+			.replace(/^-|-$/g, "") || "adventurer"
+	}-sticker.png`;

@@ -3,14 +3,49 @@ import os
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import BaseModel, Field
+from typing import Literal
+
+from pydantic import BaseModel, Field, model_validator
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
-class Skill(BaseModel):
+class Option(BaseModel):
     name: str
-    badge: str
+    badge: str = ""
+
+
+class OptionGroup(BaseModel):
+    name: str = ""
+    badge: str = ""
+    options: list[Option] = Field(min_length=1)
+
+
+class StrengthSet(BaseModel):
+    """One way of describing strengths, such as superpowers or a personality profile's themes.
+
+    pick: choose the ones that fit, with an optional note on each
+    ranked: choose the top few, in order
+    points: choose a few, then share points between them
+    """
+
+    id: str = Field(pattern=r"^[a-z0-9-]{1,40}$")
+    name: str
+    format: Literal["pick", "ranked", "points"]
+    choose: int = Field(ge=1, le=10)
+    points: int = Field(default=30, ge=1, le=1000)
+    prompt: str = ""
+    groups: list[OptionGroup] = Field(min_length=1)
+
+    @property
+    def option_names(self) -> list[str]:
+        return [option.name for group in self.groups for option in group.options]
+
+    @model_validator(mode="after")
+    def check_options(self):
+        if len(set(self.option_names)) != len(self.option_names):
+            raise ValueError(f"strength set '{self.id}' lists the same option twice")
+        return self
 
 
 class Project(BaseModel):
@@ -25,8 +60,15 @@ class TeamConfig(BaseModel):
     logo: str = "startup-adventurer"
     intro: list[str] = Field(default_factory=list)
     roles: list[str] = Field(default_factory=list)
-    skills: list[Skill] = Field(min_length=4)
+    strength_sets: list[StrengthSet] = Field(default_factory=list)
     projects: list[Project] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def check_sets(self):
+        ids = [s.id for s in self.strength_sets]
+        if len(set(ids)) != len(ids):
+            raise ValueError("each strength set needs its own id")
+        return self
 
 
 class Settings(BaseModel):

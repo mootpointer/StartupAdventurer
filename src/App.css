@@ -25,13 +25,13 @@
 
 .stepper.hero .next-button,
 .stepper.configure .next-button,
-.stepper.stats .next-button,
+.stepper.strengths .next-button,
 .stepper.quests .next-button {
 	width: 1504px;
 }
 
 .stepper.configure .stepper-nav,
-.stepper.stats .stepper-nav,
+.stepper.strengths .stepper-nav,
 .stepper.quests .stepper-nav {
 	z-index: 9;
 }

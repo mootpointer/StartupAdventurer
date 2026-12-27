@@ -1,8 +1,11 @@
 import React from "react";
-import badges from "@/components/CharacterOptions/badges";
+import superpowers from "@/components/CharacterOptions/badges";
+import groupBadges from "./groups";
+
+const artworks: { [name: string]: () => JSX.Element | null } = { ...superpowers, ...groupBadges };
 
 const Badge = ({ name }: { name?: string }) => {
-	const Artwork = (badges as { [name: string]: () => JSX.Element })[name || ""];
+	const Artwork = artworks[name || ""];
 	return Artwork ? <Artwork /> : null;
 };
 

@@ -3,7 +3,7 @@ import { IProfile } from "@/interfaces/IProfile";
 const UPDATE_PROFILE = "profile/UPDATE_PROFILE";
 const RESET_PROFILE = "profile/RESET_PROFILE";
 
-const initialState: IProfile = { name: "", role: "", motto: "", quests: [] };
+const initialState: IProfile = { name: "", role: "", quests: [] };
 
 export const profileActions = {
 	updateProfile: (changes: Partial<IProfile>) => ({ type: UPDATE_PROFILE, payload: changes }),
