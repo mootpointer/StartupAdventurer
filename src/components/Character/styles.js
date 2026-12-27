@@ -12,7 +12,7 @@ export const CharacterContainer = styled.div.attrs(props => ({
 	top: 110px;
 	width: 1530px;
 
-	.stats & {
+	.strengths & {
 		filter: brightness(1);
 	}
 

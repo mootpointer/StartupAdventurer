@@ -33,7 +33,6 @@ body {
 	height: 100%;
 	overscroll-behavior: none;
 	position: fixed;
-	touch-action: none;
 	width: 100%;
 }
 
@@ -42,6 +41,26 @@ button {
 	cursor: pointer;
 }
 
+input,
+textarea {
+	-webkit-user-select: text;
+	user-select: text;
+}
+
 span.flash {
 	pointer-events: none;
+}
+
+@page {
+	margin: 10mm;
+	size: A4;
+}
+
+@media print {
+	body,
+	#root {
+		background: none;
+		height: auto;
+		position: static;
+	}
 }

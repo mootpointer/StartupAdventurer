@@ -1,0 +1,29 @@
+{
+  "name": "Test Team",
+  "intro": ["Hello."],
+  "strength_sets": [
+    {
+      "id": "superpowers",
+      "name": "Superpowers",
+      "format": "pick",
+      "choose": 2,
+      "groups": [{ "options": [{ "name": "Empathy", "badge": "empathy" }, { "name": "Grit", "badge": "grit" }] }]
+    },
+    {
+      "id": "themes",
+      "name": "Themes",
+      "format": "ranked",
+      "choose": 2,
+      "groups": [{ "name": "Relating", "badge": "relating", "options": [{ "name": "Empathy" }, { "name": "Woo" }] }]
+    },
+    {
+      "id": "rpg",
+      "name": "RPG skills",
+      "format": "points",
+      "choose": 2,
+      "points": 3,
+      "groups": [{ "badge": "lightning-bolt", "options": [{ "name": "Speed" }, { "name": "Wisdom" }] }]
+    }
+  ],
+  "projects": [{ "name": "Big Migration" }, { "name": "Relaunch" }]
+}

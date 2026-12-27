@@ -77,8 +77,8 @@ export const CharacterArea = styled.div`
 	background-repeat: no-repeat;
 	background-size: 217%;
 	border: 7px solid ${colors.grey};
-	height: 1354px;
-	margin-bottom: 85px;
+	height: 1200px;
+	margin-bottom: 40px;
 	opacity: 0;
 	overflow: hidden;
 	position: relative;
@@ -115,60 +115,23 @@ export const CharacterArea = styled.div`
 	}
 `;
 
-export const Stats = styled.div`
-	display: flex;
-	flex-wrap: wrap;
-	justify-content: space-between;
+export const CardName = styled.div`
+	color: ${colors.black};
+	font-size: 80px;
+	height: 150px;
+	line-height: 1;
+	margin-bottom: 45px;
+	overflow: hidden;
+	text-align: center;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 
-	.skill-container {
-		margin-bottom: 54px;
-		opacity: 0;
-		padding: 38px 0;
-		position: relative;
-		width: calc((100% - 54px) / 2);
-
-		.grading-buttons {
-			display: none;
-		}
-
-		.skill-icon {
-			flex: 0 0 80px;
-			height: 80px;
-			width: 80px;
-		}
-
-		.skill-name {
-			font-size: 50px;
-			letter-spacing: -2px;
-			line-height: 1;
-		}
-
-		.skill-points {
-			background-color: ${colors.white};
-			font-size: 60px;
-			margin: 0;
-			padding: 0 20px;
-			position: absolute;
-			top: -6px;
-			right: 20px;
-			transform: translateY(-50%);
-		}
+	small {
+		color: ${colors.darkBlue};
+		display: block;
+		font-size: 45px;
+		margin-top: 12px;
 	}
-`;
-
-export const Stat = styled.div`
-	border: 7px solid ${colors.grey};
-	padding: 38px 36px;
-`;
-
-const bounce = keyframes`
-	0%   { transform: translateY(0); }
-	10%  { transform: translateY(-20px); }
-	30%  { transform: translateY(100px); }
-	50%  { transform: translateY(0); }
-	57%  { transform: translateY(7px); }
-	64%  { transform: translateY(0); }
-	100% { transform: translateY(0); }
 `;
 
 export const CtaArea = styled.div.attrs(() => ({
@@ -185,7 +148,8 @@ export const CtaArea = styled.div.attrs(() => ({
 	p {
 		color: ${colors.white};
 		font-size: 60px;
-		margin-bottom: 195px;
+		margin-bottom: 0;
+		max-width: 1300px;
 		text-align: center;
 
 		&.cta-text {
@@ -194,23 +158,18 @@ export const CtaArea = styled.div.attrs(() => ({
 			padding: 10px 25px;
 		}
 	}
-
-	#arrow-down {
-		animation: ${bounce} 2s cubic-bezier(0.28, 0.84, 0.42, 1) infinite;
-		display: block;
-		margin: 0 auto;
-	}
 `;
 
 export const QRCodeContainer = styled.div`
 	background: ${colors.white};
 	border: 7px solid ${colors.grey};
-	margin: 141px auto 0;
+	margin: 70px auto 0;
 	width: max-content;
 
 	img {
-		height: 739px;
-		width: 739px;
+		display: block;
+		height: 725px;
+		width: 725px;
 	}
 `;
 
@@ -220,9 +179,9 @@ export const EndButton = styled.button`
 	display: block;
 	font-size: 60px;
 	line-height: 1;
-	margin: 80px auto 0;
+	margin: 55px auto 0;
 	padding: 30px 30px 38px;
-	width: 739px;
+	width: 900px;
 `;
 
 const size = 30;
@@ -563,14 +522,14 @@ export const SpinnerContainer = styled.div.attrs(() => ({
 	display: flex;
 	height: 739px;
 	justify-content: center;
-	margin: 141px auto 0;
+	margin: 70px auto 0;
 	position: relative;
 	width: 739px;
 
 	&::after {
 		bottom: 45px;
 		color: ${colors.black};
-		content: "Generating QR code";
+		content: "Saving...";
 		display: block;
 		font-size: 50px;
 		position: absolute;
@@ -587,12 +546,5 @@ export const Spinner = styled.div`
 `;
 
 export const PublicUrl = styled.a`
-	color: #ffffff;
-	font-family: "Roboto", Arial, Helvetica, sans-serif;
-	font-style: normal;
-	font-weight: 500;
-	font-size: 70px;
-	line-height: 82px;
-	margin: 120px auto -95px !important;
-	text-align: center;
+	display: block;
 `;

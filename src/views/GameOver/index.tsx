@@ -4,18 +4,20 @@ import Title from "./title";
 import { Dispatch } from "redux";
 import { useDispatch } from "react-redux";
 import { characterActions } from "@/redux/character";
-import { infoActions } from "@/redux/info";
+import { profileActions } from "@/redux/profile";
+import { navigate } from "@/router";
 import { uiActions } from "@/redux/ui";
-import { statsActions } from "@/redux/stats";
+import { strengthsActions } from "@/redux/strengths";
 
 const GameOver = () => {
 	const dispatch: Dispatch = useDispatch();
 
 	const setGameOver = () => {
 		dispatch(characterActions.resetCharacter());
-		dispatch(infoActions.resetInfo());
+		dispatch(profileActions.resetProfile());
 		dispatch(uiActions.resetUi());
-		dispatch(statsActions.resetStats());
+		dispatch(strengthsActions.resetStrengths());
+		navigate("/");
 	};
 
 	const continueBuild = () => {

@@ -7,7 +7,6 @@ import {
   CONTINUE_BUILD,
   SET_IDLE,
   NAVIGATE_TO,
-  DISPLAY_CHARACTER,
 } from "./ui.types";
 import { IUiState } from "@/interfaces/IUiState";
 
@@ -16,9 +15,8 @@ const initialState: IUiState = {
   isEnd: false,
   isStart: true,
   isIdle: true,
-  isCharacterDisplay: false,
   showGameOver: false,
-  totalSteps: 5,
+  totalSteps: 6,
 };
 
 const reducer = (state: IUiState = initialState, { type, payload }: { type: string; payload: any }) => {
@@ -85,17 +83,6 @@ const reducer = (state: IUiState = initialState, { type, payload }: { type: stri
         ...state,
         showGameOver: false,
       };
-
-    case DISPLAY_CHARACTER: {
-      return {
-        ...state,
-        isCharacterDisplay: true,
-        isIdle: false,
-        isStart: false,
-        currentStep: 0,
-        isEnd: false,
-      };
-    }
 
     default:
       return state;

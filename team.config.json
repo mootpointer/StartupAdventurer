@@ -1,0 +1,228 @@
+{
+  "name": "Your Team",
+  "logo": "startup-adventurer",
+  "intro": [
+    "It is the year {year}. Great teams roam the Earth. Your time is now, adventurer.",
+    "Design your 16-bit character, share your strengths, and record the quests you have completed. Then take your place in the party."
+  ],
+  "roles": [
+    "Customer Support",
+    "Data",
+    "Design",
+    "Engineering",
+    "Leadership",
+    "Marketing",
+    "Operations",
+    "People",
+    "Product",
+    "Research",
+    "Sales"
+  ],
+  "strength_sets": [
+    {
+      "id": "superpowers",
+      "name": "Superpowers",
+      "format": "pick",
+      "choose": 4,
+      "prompt": "Which superpowers do you bring to the team?",
+      "groups": [
+        {
+          "name": "",
+          "options": [
+            { "name": "Complexity Busting", "badge": "complexity-busting" },
+            { "name": "Creative Thinking", "badge": "creative-thinking" },
+            { "name": "Cultural Compass", "badge": "cultural-compass" },
+            { "name": "Decisiveness", "badge": "decisiveness" },
+            { "name": "Empathy", "badge": "empathy" },
+            { "name": "Energy", "badge": "energy" },
+            { "name": "Evangelising", "badge": "evangelising" },
+            { "name": "Experimentation", "badge": "experimentation" },
+            { "name": "Gap Detection", "badge": "gap-detection" },
+            { "name": "Grit", "badge": "grit" },
+            { "name": "Harmonizing", "badge": "harmonizing" },
+            { "name": "Ingenuity", "badge": "ingenuity" },
+            { "name": "Motivation", "badge": "motivation" },
+            { "name": "Negotiating", "badge": "negotiating" },
+            { "name": "Pattern Matching", "badge": "pattern-matching" },
+            { "name": "Peacemaking", "badge": "peacemaking" },
+            { "name": "Problem Solving", "badge": "problem-solving" },
+            { "name": "Provocation", "badge": "provocation" },
+            { "name": "Recalibration", "badge": "recalibration" },
+            { "name": "Systems Thinking", "badge": "systems-thinking" },
+            { "name": "Vision", "badge": "vision" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cliftonstrengths",
+      "name": "CliftonStrengths",
+      "format": "ranked",
+      "choose": 5,
+      "prompt": "Already know your top 5? Add them in order.",
+      "groups": [
+        {
+          "name": "Executing",
+          "badge": "executing",
+          "options": [
+            { "name": "Achiever" },
+            { "name": "Arranger" },
+            { "name": "Belief" },
+            { "name": "Consistency" },
+            { "name": "Deliberative" },
+            { "name": "Discipline" },
+            { "name": "Focus" },
+            { "name": "Responsibility" },
+            { "name": "Restorative" }
+          ]
+        },
+        {
+          "name": "Influencing",
+          "badge": "influencing",
+          "options": [
+            { "name": "Activator" },
+            { "name": "Command" },
+            { "name": "Communication" },
+            { "name": "Competition" },
+            { "name": "Maximizer" },
+            { "name": "Self-Assurance" },
+            { "name": "Significance" },
+            { "name": "Woo" }
+          ]
+        },
+        {
+          "name": "Relationship Building",
+          "badge": "relating",
+          "options": [
+            { "name": "Adaptability" },
+            { "name": "Connectedness" },
+            { "name": "Developer" },
+            { "name": "Empathy" },
+            { "name": "Harmony" },
+            { "name": "Includer" },
+            { "name": "Individualization" },
+            { "name": "Positivity" },
+            { "name": "Relator" }
+          ]
+        },
+        {
+          "name": "Strategic Thinking",
+          "badge": "thinking",
+          "options": [
+            { "name": "Analytical" },
+            { "name": "Context" },
+            { "name": "Futuristic" },
+            { "name": "Ideation" },
+            { "name": "Input" },
+            { "name": "Intellection" },
+            { "name": "Learner" },
+            { "name": "Strategic" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rpg",
+      "name": "RPG skills",
+      "format": "points",
+      "choose": 4,
+      "points": 30,
+      "prompt": "Choose your skills, then spend your points.",
+      "groups": [
+        {
+          "name": "Classic",
+          "badge": "lightning-bolt",
+          "options": [
+            { "name": "Charisma" },
+            { "name": "Constitution" },
+            { "name": "Dexterity" },
+            { "name": "Intelligence" },
+            { "name": "Perception" },
+            { "name": "Speed" },
+            { "name": "Strength" },
+            { "name": "Wisdom" }
+          ]
+        },
+        {
+          "name": "Industries",
+          "badge": "briefcase",
+          "options": [
+            { "name": "Fintech" },
+            { "name": "HealthTech" },
+            { "name": "InfoSec" },
+            { "name": "Proptech" },
+            { "name": "Retail" }
+          ]
+        },
+        {
+          "name": "Startup Skills",
+          "badge": "lightbulb",
+          "options": [
+            { "name": "Architecture" },
+            { "name": "Bootstrapping" },
+            { "name": "Business Development" },
+            { "name": "Business Operations" },
+            { "name": "Data Analysis" },
+            { "name": "DevOps" },
+            { "name": "Finances" },
+            { "name": "Investor Relations" },
+            { "name": "Marketing" },
+            { "name": "Machine Learning" },
+            { "name": "Networking" },
+            { "name": "Passion" },
+            { "name": "Patience" },
+            { "name": "Product" },
+            { "name": "Purpose" },
+            { "name": "Resilience" },
+            { "name": "Sales" },
+            { "name": "Security" },
+            { "name": "Shipping" },
+            { "name": "Strategy" }
+          ]
+        },
+        {
+          "name": "Technology",
+          "badge": "floppy",
+          "options": [
+            { "name": ".NET" },
+            { "name": "Azure" },
+            { "name": "C" },
+            { "name": "C#" },
+            { "name": "C++" },
+            { "name": "Clojure" },
+            { "name": "Containers" },
+            { "name": "Debian" },
+            { "name": "Docker" },
+            { "name": "Elixir" },
+            { "name": "Erlang" },
+            { "name": "F#" },
+            { "name": "Golang" },
+            { "name": "Java" },
+            { "name": "JavaScript" },
+            { "name": "Kafka" },
+            { "name": "Kubernetes" },
+            { "name": "Linux" },
+            { "name": "NodeJS" },
+            { "name": "PHP" },
+            { "name": "Python" },
+            { "name": "Rails" },
+            { "name": "React" },
+            { "name": "Ruby" },
+            { "name": "Rust" },
+            { "name": "Scala" },
+            { "name": "Serverless" },
+            { "name": "Tensorflow" },
+            { "name": "Ubuntu" },
+            { "name": "Vue" },
+            { "name": "Windows" }
+          ]
+        }
+      ]
+    }
+  ],
+  "projects": [
+    { "name": "Example: Website Relaunch", "description": "Replace these with your team's own projects" },
+    { "name": "Example: Mobile App", "description": "" },
+    { "name": "Example: Big Migration", "description": "" }
+  ]
+}

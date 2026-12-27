@@ -1,13 +1,13 @@
 import { combineReducers } from "redux";
 import { character } from "./character";
-import { info } from "./info";
+import { profile } from "./profile";
 import { ui } from "./ui";
-import { stats } from "./stats";
+import { strengths } from "./strengths";
 
 export const reducers = () =>
 	combineReducers({
 		character,
-		info,
-		stats,
+		profile,
+		strengths,
 		ui,
 	});

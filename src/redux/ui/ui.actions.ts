@@ -7,7 +7,6 @@ import {
   START_OVER,
   CONTINUE_BUILD,
   SET_IDLE,
-  DISPLAY_CHARACTER,
 } from "./ui.types";
 import { IAction } from "@/interfaces/IAction";
 
@@ -49,9 +48,4 @@ export const continueBuild = (): IAction => ({
 export const setIdle = (idle: boolean): IAction => ({
   type: SET_IDLE,
   payload: { idle },
-});
-
-export const displayCharacter = (): IAction => ({
-  type: DISPLAY_CHARACTER,
-  payload: {},
 });

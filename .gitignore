@@ -97,3 +97,11 @@ local.settings.json
 /test-results/
 /playwright-report/
 /playwright/.cache/
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Private team details
+team.config.local.json
