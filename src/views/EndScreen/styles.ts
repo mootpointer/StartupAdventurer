@@ -77,8 +77,8 @@ export const CharacterArea = styled.div`
 	background-repeat: no-repeat;
 	background-size: 217%;
 	border: 7px solid ${colors.grey};
-	height: 1354px;
-	margin-bottom: 85px;
+	height: 1200px;
+	margin-bottom: 40px;
 	opacity: 0;
 	overflow: hidden;
 	position: relative;
@@ -112,6 +112,25 @@ export const CharacterArea = styled.div`
 		right: 0;
 		top: 15px;
 		width: 65%;
+	}
+`;
+
+export const CardName = styled.div`
+	color: ${colors.black};
+	font-size: 80px;
+	height: 150px;
+	line-height: 1;
+	margin-bottom: 45px;
+	overflow: hidden;
+	text-align: center;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+
+	small {
+		color: ${colors.darkBlue};
+		display: block;
+		font-size: 45px;
+		margin-top: 12px;
 	}
 `;
 
@@ -161,16 +180,6 @@ export const Stat = styled.div`
 	padding: 38px 36px;
 `;
 
-const bounce = keyframes`
-	0%   { transform: translateY(0); }
-	10%  { transform: translateY(-20px); }
-	30%  { transform: translateY(100px); }
-	50%  { transform: translateY(0); }
-	57%  { transform: translateY(7px); }
-	64%  { transform: translateY(0); }
-	100% { transform: translateY(0); }
-`;
-
 export const CtaArea = styled.div.attrs(() => ({
 	className: "cta-area",
 }))`
@@ -185,7 +194,8 @@ export const CtaArea = styled.div.attrs(() => ({
 	p {
 		color: ${colors.white};
 		font-size: 60px;
-		margin-bottom: 195px;
+		margin-bottom: 0;
+		max-width: 1300px;
 		text-align: center;
 
 		&.cta-text {
@@ -195,22 +205,18 @@ export const CtaArea = styled.div.attrs(() => ({
 		}
 	}
 
-	#arrow-down {
-		animation: ${bounce} 2s cubic-bezier(0.28, 0.84, 0.42, 1) infinite;
-		display: block;
-		margin: 0 auto;
-	}
 `;
 
 export const QRCodeContainer = styled.div`
 	background: ${colors.white};
 	border: 7px solid ${colors.grey};
-	margin: 141px auto 0;
+	margin: 70px auto 0;
 	width: max-content;
 
 	img {
-		height: 739px;
-		width: 739px;
+		display: block;
+		height: 725px;
+		width: 725px;
 	}
 `;
 
@@ -220,7 +226,7 @@ export const EndButton = styled.button`
 	display: block;
 	font-size: 60px;
 	line-height: 1;
-	margin: 80px auto 0;
+	margin: 55px auto 0;
 	padding: 30px 30px 38px;
 	width: 739px;
 `;

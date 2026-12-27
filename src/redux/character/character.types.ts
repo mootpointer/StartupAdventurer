@@ -1,10 +1,6 @@
 import { Action } from "@/redux/createAction";
-import { ICharacter, IColoredSelection, IStyledSelection, TopStyle } from "@/interfaces/ICharacter";
+import { IAppearance, ICharacter, IColoredSelection, IStyledSelection, TopStyle } from "@/interfaces/ICharacter";
 
-
-export const SET_VIEWED_TAB: string = "character/SET_VIEWED_TAB";
-
-export const RESET_CHARACTER: string = "character/RESET_CHARACTER";
 
 export enum CharacterActionType {
 	SET_HAIRSTYLE = "character/SET_HAIRSTYLE",
@@ -20,6 +16,7 @@ export enum CharacterActionType {
 	SET_START_TIME = "character/SET_START_TIME",
 	SET_END_TIME = "character/SET_END_TIME",
 	SET_VIEWED_TAB = "character/SET_VIEWED_TAB",
+	LOAD_CHARACTER = "character/LOAD_CHARACTER",
 	RESET_CHARACTER = "character/RESET_CHARACTER",
 }
 
@@ -35,9 +32,10 @@ type SetFacialHairColorAction = Action<typeof CharacterActionType.SET_FACIAL_HAI
 type SetSkinColorAction = Action<typeof CharacterActionType.SET_SKIN_COLOR, Required<IColoredSelection>>;
 type SetStartTimeAction = Action<typeof CharacterActionType.SET_START_TIME, { time: string }>;
 type SetEndTimeAction = Action<typeof CharacterActionType.SET_END_TIME, { time: string }>;
+type LoadCharacterAction = Action<typeof CharacterActionType.LOAD_CHARACTER, IAppearance>;
 type ResetCharacterAction = Action<typeof CharacterActionType.RESET_CHARACTER, {}>;
 type SetViewedTabAction = Action<typeof CharacterActionType.SET_VIEWED_TAB, { tab: string }>;
 
 
 export type CharacterAction =
-	SetBottomAction | SetTopAction | SetShoesAction | SetAccessoryAction | SetHairStyleAction | SetHairColorAction | SetEyewearAction | SetFacialHairStyleAction | SetFacialHairColorAction | SetSkinColorAction | SetStartTimeAction | SetEndTimeAction | SetViewedTabAction | ResetCharacterAction;
+	SetBottomAction | SetTopAction | SetShoesAction | SetAccessoryAction | SetHairStyleAction | SetHairColorAction | SetEyewearAction | SetFacialHairStyleAction | SetFacialHairColorAction | SetSkinColorAction | SetStartTimeAction | SetEndTimeAction | SetViewedTabAction | LoadCharacterAction | ResetCharacterAction;

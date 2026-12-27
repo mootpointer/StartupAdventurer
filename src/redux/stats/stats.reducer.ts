@@ -1,6 +1,6 @@
-import { IStatsState } from "@/interfaces/IStats";
+import { IGradedStat, IStatsState } from "@/interfaces/IStats";
 import { IAction } from "@/interfaces/IAction";
-import { ADD_STAT, RESET_STATS, ADD_STAT_POINT, REMOVE_STAT_POINT } from "./stats.types";
+import { ADD_STAT, RESET_STATS, ADD_STAT_POINT, REMOVE_STAT_POINT, LOAD_STATS } from "./stats.types";
 
 const initialState: IStatsState = {
   selectedStats: [],
@@ -100,6 +100,17 @@ const reducer = (state: IStatsState = initialState, { type, payload }: IAction) 
           statPointsAvailable: statPointsAvailable + 1,
         };
       }
+    }
+
+    case LOAD_STATS: {
+      const stats: IGradedStat[] = payload.stats;
+      const spent = stats.reduce((total, { level }) => total + level, 0);
+      return {
+        ...initialState,
+        selectedStats: stats.map(({ name, badge }) => ({ name, badge })),
+        gradedStats: stats,
+        statPointsAvailable: initialState.totalStatPoints - spent,
+      };
     }
 
     case RESET_STATS:

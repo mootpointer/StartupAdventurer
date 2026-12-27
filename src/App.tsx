@@ -1,84 +1,51 @@
-import Logo from "@/components/Logo";
-import Stepper from "@/components/Stepper";
-import { IStoreState } from "@/interfaces/IStoreState";
-import Configurator from "@/views/Configurator";
-import EndScreen from "@/views/EndScreen/index";
-import GameOver from "@/views/GameOver";
-import StartScreen from "@/views/Start";
-import Stats from "@/views/Stats";
-import React, { useEffect, useRef, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { Dispatch } from "redux";
-import "./App.css";
-import { uiActions } from "./redux/ui";
-import { Config } from "./utils/config";
-import CharacterDisplay from "./views/Character";
-import IdleScreen from "./views/IdleScreen";
+import React, { useCallback, useEffect, useState } from "react";
+import { ApiError, getSession, getTeam, ISession, ITeam } from "@/api";
+import Creator from "@/pages/Creator";
+import Gallery from "@/pages/Gallery";
+import Passcode from "@/pages/Passcode";
+import Profile from "@/pages/Profile";
+import Stickers from "@/pages/Stickers";
+import { Message, Page } from "@/pages/styles";
+import { usePath } from "@/router";
+import { TeamProvider } from "@/team";
 
-const guidRegex = /^\/[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$/i;
+const App = () => {
+  const path = usePath();
+  const [session, setSession] = useState<ISession>();
+  const [team, setTeam] = useState<ITeam>();
+  const [error, setError] = useState<ApiError>();
 
-const App: React.FC = () => {
-  const appRef: React.RefObject<HTMLDivElement> = useRef(null);
-  const { showGameOver, isIdle, isCharacterDisplay } = useSelector((store: IStoreState) => store.ui);
-
-  const [config] = useState(new Config());
-  const dispatch: Dispatch = useDispatch();
+  const load = useCallback(async () => {
+    try {
+      const current = await getSession();
+      setSession(current);
+      document.title = `${current.name} adventurers`;
+      setTeam(await getTeam());
+      setError(undefined);
+    } catch (e) {
+      setError(e as ApiError);
+    }
+  }, []);
 
   useEffect(() => {
-    config.persistEventID();
-    if (appRef.current) {
-      const app = appRef.current;
-      const { width, height } = app.getBoundingClientRect();
+    load();
+  }, [load]);
 
-      const onResize = () => {
-        const scale = Math.min(window.innerWidth / width, window.innerHeight / height);
-        app.style.transform = `translate(-50%, -50%) scale(${scale})`;
-      };
+  if (!team) {
+    if (session && error?.status === 401) return <Passcode session={session} onSubmit={load} />;
+    return <Page>{error && <Message role="alert">{error.message}</Message>}</Page>;
+  }
 
-      window.addEventListener("resize", onResize);
+  const [, section, id, action] = path.split("/");
+  const page = () => {
+    if (section === "create") return <Creator key="new" />;
+    if (section === "stickers") return <Stickers id={id} key={id} />;
+    if (section === "c" && id && action === "edit") return <Creator id={id} key={id} />;
+    if (section === "c" && id) return <Profile id={id} key={id} />;
+    return <Gallery />;
+  };
 
-      onResize();
-
-      return () => window.removeEventListener("resize", onResize);
-    }
-  }, [appRef, config]);
-
-  useEffect(() => {
-    if (window.location.pathname === "/logged-in") {
-      window.history.pushState(null, window.document.title, "/");
-      dispatch(uiActions.setIdle(false));
-      dispatch(uiActions.navigateTo(1));
-    } else if (guidRegex.test(window.location.pathname)) {
-      dispatch(uiActions.displayCharacter());
-    }
-  }, [dispatch]);
-
-  const steps = [
-    { name: "start", component: StartScreen },
-    { name: "configure", component: Configurator },
-    { name: "stats", component: Stats },
-    { name: "end", component: EndScreen },
-  ];
-
-  return (
-    <div className="app" ref={appRef}>
-      {isIdle ? (
-        <IdleScreen onExit={() => dispatch(uiActions.setIdle(false))} />
-      ) : isCharacterDisplay ? (
-        <>
-          <CharacterDisplay />
-          <Logo />
-        </>
-      ) : (
-        <>
-          <Stepper steps={steps} />
-          {showGameOver && <GameOver />}
-          <Logo />
-          <span className="flash" />
-        </>
-      )}
-    </div>
-  );
+  return <TeamProvider team={team}>{page()}</TeamProvider>;
 };
 
 export default App;

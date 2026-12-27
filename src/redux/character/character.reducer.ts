@@ -27,11 +27,8 @@ const reducer = (state: ICharacter = initialState, action: CharacterAction) => {
     case (CharacterActionType.SET_TOP):
       /* remove option if adding already equipped style */
       if (action.payload.color && state.tops && isEqual(state.tops[action.payload.style], action.payload.color)) {
-        const newState = {
-          ...state,
-        };
-        if (newState.tops) { delete newState.tops[action.payload.style]; }
-        return newState;
+        const { [action.payload.style]: removed, ...tops } = state.tops;
+        return { ...state, tops };
       } else {
         return {
           ...state,
@@ -146,6 +143,8 @@ const reducer = (state: ICharacter = initialState, action: CharacterAction) => {
         ...state,
         viewedOptionTabs: [...state.viewedOptionTabs, action.payload.tab],
       };
+    case CharacterActionType.LOAD_CHARACTER:
+      return { ...initialState, ...action.payload };
     case CharacterActionType.RESET_CHARACTER:
       return initialState;
     default:

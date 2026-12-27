@@ -1,23 +1,20 @@
-import React, { Fragment, useRef } from "react";
+import React from "react";
 import { StatsPanel, Title, OptionList, Option } from "./styles";
-import { Tab,} from "@/components/TabSwitcher";
-import get from "lodash-es/get";
-import statOptions from "./stat-options";
-import useTabIndicator from "@/hooks/use-tab-indicator";
+import { Tab } from "@/components/TabSwitcher";
 import { useSelector, useDispatch } from "react-redux";
 import { IStoreState } from "@/interfaces/IStoreState";
 import { Dispatch } from "redux";
 import { statsActions } from "@/redux/stats";
 import Checkmark from "./checkmark";
 import EvaluateArrow from "./evaluate-arrow";
-import badges from "@/components/CharacterOptions/badges";
-import { IStat } from "~/src/interfaces/IStats";
+import Badge from "@/components/Badge";
+import { useTeam } from "@/team";
+import { IStat } from "@/interfaces/IStats";
 
 
 
 const ChooseStats = () => {
-	const tabContainer = useRef(null);
-	const tabIndicator = useRef(null);
+	const { skills } = useTeam();
 	const { selectedStats } = useSelector((store: IStoreState) => store.stats);
 	const dispatch: Dispatch = useDispatch();
 
@@ -30,22 +27,11 @@ const ChooseStats = () => {
 	const isOptionActive = (option: string) =>
 		!!selectedStats && selectedStats.length > 0 && !!selectedStats.find(stat => !!stat && stat.name === option);
 
-	useTabIndicator(tabContainer, tabIndicator);
-
-	const getBadge = (badgeName?: string) => {
-		if (badgeName) {
-			const badgeLayer = get(badges, badgeName)
-			if (typeof badgeLayer === "function") {
-				return (<Fragment>{badgeLayer()}</Fragment>)
-			}
-		}
-	}
-
 	return (
 		<StatsPanel>
-			<Title>Choose 4 skills</Title>
+			<Title>Choose 4 superpowers</Title>
 				<OptionList className="option-list">
-					{statOptions.map((option, i: number) => (
+					{skills.map((option, i: number) => (
 						<Option
 							key={option.name + "$$" + i}
 							disabled={statsSelected && !isOptionActive(option.name,)}
@@ -54,7 +40,7 @@ const ChooseStats = () => {
 						>
 							<div className="badge">
 
-								{ getBadge(option.badge) }
+								<Badge name={option.badge} />
 							</div>
 							<span className="check">
 								<Checkmark />

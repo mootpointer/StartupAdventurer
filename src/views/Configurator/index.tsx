@@ -134,7 +134,7 @@ const Configurator = () => {
 				<OptionPanels />
 			</ConfiguratorWrapper>
 			<StepperFooter
-				nextHtml="Ready? Add some stats"
+				nextHtml="Next, choose your superpowers"
 				beforeNext={beforeNext}
 				nextDisabled={!hasViewedSomeOtherOptionTab}
 			/>

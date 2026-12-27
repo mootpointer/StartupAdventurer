@@ -11,10 +11,10 @@ const DistributePoints = () => {
 		<StatsPanel className="stats-panel-distribute">
 			<Title>Distribute {totalStatPoints} points</Title>
 			<Grading>
-				{gradedStats.map(({ name, level }, index: number) => (
+				{gradedStats.map(({ name, badge, level }) => (
 					<StatGrader
-						key={name  + index}
-						stat={{ name, level }}
+						key={name}
+						stat={{ name, badge, level }}
 						canIncrease={!!statPointsAvailable}
 					/>
 				))}

@@ -13,7 +13,7 @@ const OptionPanels = () => {
 		<TabSwitcher initialTab="choose" emitChanges={true} id="stats">
 			<StatsContainer>
 				<Tabs>
-					<Tab id="choose">Select your skills</Tab>
+					<Tab id="choose">Select your superpowers</Tab>
 					<Tab id="distribute" disabled={selectedStats.length !== 4} className="distribute-points">
 						Distribute points
 					</Tab>

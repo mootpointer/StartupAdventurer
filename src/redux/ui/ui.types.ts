@@ -7,4 +7,3 @@ export const SET_IDLE: string = "ui/SET_IDLE";
 
 export const RESET_UI: string = "ui/RESET_UI";
 export const CONTINUE_BUILD: string = "ui/CONTINUE_BUILD";
-export const DISPLAY_CHARACTER: string = "ui/DISPLAY_CHARACTER";

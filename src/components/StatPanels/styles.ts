@@ -89,54 +89,6 @@ export const Title = styled.h2`
 	}
 `;
 
-export const CategoryTabs = styled.div`
-	display: flex;
-	justify-content: space-between;
-	padding: 0 92px 30px;
-	position: relative;
-
-	.tab-button {
-		align-items: center;
-		background: rgba(255, 255, 255, 0);
-		border: 0;
-		color: ${colors.black};
-		display: flex;
-		flex-direction: column;
-		font-size: 45px;
-		letter-spacing: -0.05em;
-		outline: 0;
-		opacity: 0.5;
-		padding: 0;
-		text-align: center;
-		text-transform: uppercase;
-
-		&--active {
-			opacity: 1;
-		}
-
-		span.count {
-			font-size: 60px;
-			pointer-events: none;
-
-			&.count-active {
-				color: ${colors.green};
-			}
-		}
-	}
-`;
-
-export const TabIndicator = styled.span`
-	background: ${colors.black};
-	bottom: 0;
-	height: 7px;
-	left: 0;
-	opacity: 0;
-	position: absolute;
-	transition: opacity 150ms 150ms, transform 250ms;
-	transform-origin: 0% 0%;
-	width: 300px;
-`;
-
 export const OptionList = styled.div`
 	border: 7px solid ${colors.grey};
 	margin: 0 auto;
@@ -194,14 +146,11 @@ export const Option = styled.button<IOptionProps>`
 	opacity: ${props => (props.disabled ? 0.5 : 1)};
 	outline: 0;
 	pointer-events: ${props => (props.disabled ? "none" : "auto")};
-	height: 450px;
-	
+	min-height: 450px;
+	padding: 20px;
+
 	&:active {
 		background-color: ${colors.lightGrey};
-	}
-
-	&:last-of-type {
-		border-bottom: 0;
 	}
 
 	.check {

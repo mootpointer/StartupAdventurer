@@ -4,19 +4,16 @@ import StartOver from "@/components/StartOver";
 import Character from "@/components/Character";
 import StatPanels from "@/components/StatPanels";
 import StepperFooter from "@/components/Stepper/StepperFooter";
-import { useSelector, useDispatch } from "react-redux";
+import { useSelector } from "react-redux";
 import { IStoreState } from "@/interfaces/IStoreState";
 import EventEmitter from "@/utils/event-emitter";
 import anime from "animejs";
 import Lightbeam from "@/graphics/lightbeam";
 import Floorlight from "@/graphics/floorlight";
-import { Dispatch } from "redux";
-import { characterActions } from "@/redux/character";
 
 const Stats = () => {
 	const { statPointsAvailable, selectedStats, gradedStats } = useSelector((store: IStoreState) => store.stats);
 	const [isDistributeViewed, setDistributeViewed] = useState(false);
-	const dispatch: Dispatch = useDispatch();
 
 	const isDone =
 		statPointsAvailable === 0 && selectedStats.length === 4 && gradedStats.length === 4 && isDistributeViewed;
@@ -73,29 +70,6 @@ const Stats = () => {
 		});
 	};
 
-	const beforeNext = async () => {
-		const time = new Date().toJSON();
-		dispatch(characterActions.setEndTime(time));
-
-		anime.set("span.flash", {
-			background: "#FFFFFF",
-			height: "100%",
-			left: 0,
-			opacity: 0,
-			position: "absolute",
-			top: 0,
-			width: "100%",
-			zIndex: 10000,
-		});
-
-		await anime({
-			targets: ".flash",
-			opacity: [0, 1, 0.6, 1],
-			easing: "easeOutExpo",
-			duration: 350,
-		}).finished;
-	};
-
 	useEffect(() => {
 		let rendering = true;
 		anime.set(".character-container", { filter: "brightness(1)" });
@@ -136,7 +110,7 @@ const Stats = () => {
 				<Character />
 				<StatPanels />
 			</StatsWrapper>
-			<StepperFooter nextHtml="All done!" nextDisabled={!isDone} beforeNext={beforeNext} />
+			<StepperFooter nextHtml="Next, list your quests" nextDisabled={!isDone} />
 		</Fragment>
 	);
 };

@@ -8,6 +8,7 @@
 	overflow: hidden;
 	position: fixed;
 	top: 50%;
+	touch-action: none;
 	transform-origin: center center;
 	transform: translate(-50%, -50%);
 	width: 4500px;
@@ -22,44 +23,17 @@
 	z-index: 99;
 }
 
-.stepper.basic-info .stepper-nav {
-	opacity: 0;
-}
-
-.stepper.basic-info .next-button,
+.stepper.hero .next-button,
 .stepper.configure .next-button,
-.stepper.stats .next-button {
+.stepper.stats .next-button,
+.stepper.quests .next-button {
 	width: 1504px;
 }
 
 .stepper.configure .stepper-nav,
-.stepper.stats .stepper-nav {
+.stepper.stats .stepper-nav,
+.stepper.quests .stepper-nav {
 	z-index: 9;
-}
-
-.briefcase-icon {
-	background-image: url("./graphics/briefcase.svg");
-	background-position: center;
-	background-repeat: no-repeat;
-	background-size: contain;
-}
-.floppy-icon {
-	background-image: url("./graphics/floppy.svg");
-	background-position: center;
-	background-repeat: no-repeat;
-	background-size: contain;
-}
-.lightning-bolt-icon {
-	background-image: url("./graphics/lightning-bolt.svg");
-	background-position: center;
-	background-repeat: no-repeat;
-	background-size: contain;
-}
-.lightbulb-icon {
-	background-image: url("./graphics/lightbulb.svg");
-	background-position: center;
-	background-repeat: no-repeat;
-	background-size: contain;
 }
 
 .view-quide-text {

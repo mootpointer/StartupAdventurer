@@ -1,6 +1,7 @@
 import { IColorSet } from "./Colors"
 
-export interface ICharacter {
+/** How a character looks. This is what gets saved. */
+export interface IAppearance {
 	bottom?: IStyledSelection<BottomStyle>;
 	tops?: {
 		hoodie?: IColorSet;
@@ -12,9 +13,11 @@ export interface ICharacter {
 	accessories?: string[];
 	eyewear?: string;
 	hair?: Partial<IStyledSelection<string>>;
-	facialHair: Partial<IStyledSelection<string>>;
+	facialHair?: Partial<IStyledSelection<string>>;
 	skinColor: IColorSet;
+}
 
+export interface ICharacter extends IAppearance {
 	startedAt?: string;
 	completedAt?: string;
 	viewedOptionTabs: string[];

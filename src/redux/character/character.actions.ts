@@ -1,5 +1,5 @@
 import { IColorSet } from "@/interfaces/Colors";
-import { BottomStyle, TopStyle } from "@/interfaces/ICharacter"
+import { BottomStyle, IAppearance, TopStyle } from "@/interfaces/ICharacter"
 import { CharacterAction, CharacterActionType } from "@/redux/character/character.types"
 
 export const setHairStyle = (style: string | undefined): CharacterAction => ({
@@ -65,6 +65,11 @@ export const setEndTime = (time: string): CharacterAction => ({
 export const setViewedTab = (tab: string): CharacterAction => ({
   type: CharacterActionType.SET_VIEWED_TAB,
   payload: { tab },
+});
+
+export const loadCharacter = (appearance: IAppearance): CharacterAction => ({
+  type: CharacterActionType.LOAD_CHARACTER,
+  payload: appearance,
 });
 
 export const resetCharacter = (): CharacterAction => ({

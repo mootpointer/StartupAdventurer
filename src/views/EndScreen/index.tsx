@@ -1,20 +1,22 @@
+import { saveCharacter } from "@/api";
 import Character from "@/components/Character";
 import StatGrader from "@/components/StatGrader";
+import StepperFooter from "@/components/Stepper/StepperFooter";
 import Floorlight from "@/graphics/floorlight";
 import Lightbeam from "@/graphics/lightbeam";
+import { ISavedCharacter } from "@/interfaces/IProfile";
 import { IStoreState } from "@/interfaces/IStoreState";
-import { uiActions } from "@/redux/ui";
+import { profileActions } from "@/redux/profile";
+import { navigate } from "@/router";
+import { makeSticker, stickerFileName } from "@/sticker";
 import anime from "animejs";
-import axios from "axios";
 import domToImage from "dom-to-image";
 import FileSaver from "file-saver";
-import React, { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { Dispatch } from "redux";
-import StepperFooter from "~/src/components/Stepper/StepperFooter";
-import formatCharacterData from "~/src/utils/format-character-data";
-import ArrowDown from "./arrow-down";
+import QRCode from "qrcode";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useDispatch, useSelector, useStore } from "react-redux";
 import {
+  CardName,
   CharacterArea,
   CharacterCard,
   CtaArea,
@@ -29,71 +31,60 @@ import {
 } from "./styles";
 
 const EndScreen = () => {
-  const [qrUrl, setQRUrl] = useState("");
-  const [isFetching, setFetching] = useState(false);
   const { gradedStats } = useSelector((store: IStoreState) => store.stats);
-  const store = useSelector((store: IStoreState) => store);
-  const dispatch: Dispatch = useDispatch();
+  const { name, role } = useSelector((store: IStoreState) => store.profile);
+  const store = useStore<IStoreState>();
+  const dispatch = useDispatch();
+  const mounted = useRef(true);
+  const [saved, setSaved] = useState<ISavedCharacter>();
+  const [qrCode, setQRCode] = useState("");
+  const [error, setError] = useState("");
 
-  const download = async () => {
-    const characterWrapper = document.getElementById("character-card");
-
-    if (!characterWrapper) {
-      return;
+  /** Run an action, showing what went wrong if it fails. */
+  const attempt = useCallback(async (action: () => Promise<void>) => {
+    setError("");
+    try {
+      await action();
+    } catch (e) {
+      if (mounted.current) setError((e as Error).message);
     }
+  }, []);
 
-    const png = await domToImage.toPng(characterWrapper, { style: { transform: "none", opacity: 1 } });
-
-    FileSaver.saveAs(png, "avatar.png");
-  };
-
-  const finish = () => {
-    dispatch(uiActions.startOver());
-  };
+  const save = useCallback(
+    () =>
+      attempt(async () => {
+        const character = await saveCharacter(store.getState());
+        const code = await QRCode.toDataURL(`${window.location.origin}/c/${character.id}`, { margin: 2, width: 740 });
+        // Leaving this screen before the save finishes must not touch the next character.
+        if (!mounted.current) return;
+        dispatch(profileActions.updateProfile({ id: character.id }));
+        setSaved(character);
+        setQRCode(code);
+      }),
+    [attempt, dispatch, store]
+  );
 
   useEffect(() => {
-    let rendering = true;
-
-    const createCharacterData = () => {
-      const { ui, ...restStore } = store;
-
-      return formatCharacterData(restStore);
-    };
-
-    const postCharacterToApi = async () => {
-      const formData = createCharacterData();
-      let token = "hello world";
-      const response = await axios({
-        method: "post",
-        url: "/api/save-character",
-        headers: {
-          "Content-Type": "text/json",
-          Authorization: `Bearer ${token}`,
-        },
-        data: JSON.stringify(formData),
-      });
-
-      const { data } = response;
-
-      try {
-        if (data && data.public_url) {
-          setQRUrl(data.public_url);
-        }
-      } catch (e) {
-        console.log(e);
-      }
-    };
-
-    /* Do the magic */
-    if (rendering && !qrUrl && !isFetching) {
-      postCharacterToApi();
-      setFetching(true);
-    }
-
+    mounted.current = true;
+    save();
     return () => {
-      rendering = false;
+      mounted.current = false;
     };
-  }, [qrUrl, isFetching, store]);
+  }, [save]);
+
+  const downloadCard = () =>
+    attempt(async () => {
+      const card = document.getElementById("character-card");
+      if (!card) return;
+      const png = await domToImage.toPng(card, { style: { transform: "none", opacity: 1 } });
+      FileSaver.saveAs(png, stickerFileName(name).replace("-sticker", "-card"));
+    });
+
+  const downloadSticker = () =>
+    attempt(async () => {
+      const { url } = await makeSticker(store.getState().character);
+      FileSaver.saveAs(url, stickerFileName(name));
+    });
 
   useEffect(() => {
     anime.set("#character-area", { opacity: 0 });
@@ -176,9 +167,13 @@ const EndScreen = () => {
             </div>
             <Character />
           </CharacterArea>
+          <CardName>
+            {name}
+            {role && <small>{role}</small>}
+          </CardName>
           <Stats>
-            {gradedStats.map((stat, index: number) => (
-              <StatGrader key={"statitem$$" + index} stat={stat} />
+            {gradedStats.map((stat) => (
+              <StatGrader key={stat.name} stat={stat} />
             ))}
           </Stats>
         </CharacterCard>
@@ -186,26 +181,29 @@ const EndScreen = () => {
           <h1>
             Mission accomplished
             <br />
-            Startup Adventurer!
+            {name}!
           </h1>
-          <p className="cta-text">Scan QR code to get your avatar</p>
-          <ArrowDown />
-          {!qrUrl ? (
+          <p className="cta-text" role="status">
+            {error || (saved ? "You have joined the party" : "Saving your character")}
+          </p>
+          {saved ? (
+            <PublicUrl href={`/c/${saved.id}`} target="_blank">
+              <QRCodeContainer>
+                <img src={qrCode} alt="QR code for your character's page" />
+              </QRCodeContainer>
+            </PublicUrl>
+          ) : error ? (
+            <EndButton onClick={save}>Try again</EndButton>
+          ) : (
             <SpinnerContainer>
               <Spinner />
             </SpinnerContainer>
-          ) : (
-            <>
-              <PublicUrl href={qrUrl} target="_blank">
-                <QRCodeContainer>
-                  <img src={`https://chart.googleapis.com/chart?chs=300x300&cht=qr&chl=${qrUrl}&choe=UTF-8`} alt="QR" />
-                </QRCodeContainer>
-                <input value={qrUrl} />
-              </PublicUrl>
-            </>
           )}
-          <EndButton onClick={download}>Download</EndButton>
-          <EndButton onClick={finish}>Finish</EndButton>
+          <EndButton onClick={downloadCard}>Download card</EndButton>
+          <EndButton onClick={downloadSticker}>Download sticker</EndButton>
+          <EndButton disabled={!saved} onClick={() => navigate("/")}>
+            Meet the party
+          </EndButton>
         </CtaArea>
         <StepperFooter />
         <span className="dimmer" />

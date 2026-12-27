@@ -1,11 +1,11 @@
 import { ICharacter } from "./ICharacter";
-import { IBasicInfo } from "./IBasicInfo";
+import { IProfile } from "./IProfile";
 import { IStatsState } from "./IStats";
 import { IUiState } from "./IUiState";
 
 export interface IStoreState {
 	character: ICharacter;
-	info: IBasicInfo;
+	profile: IProfile;
 	stats: IStatsState;
 	ui: IUiState;
 }

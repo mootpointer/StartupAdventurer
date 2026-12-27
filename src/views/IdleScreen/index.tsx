@@ -85,7 +85,7 @@ const IdleScreen = ({ onExit = noop }) => {
         <LogoContainer id="idle-logo-container">
           <Title id="idle-title">Get ready for...</Title>
           <Logo />
-          <Quide id="idle-quide">Press any key to start your adventure</Quide>
+          <Quide id="idle-quide">Press any key or tap to start your adventure</Quide>
         </LogoContainer>
       </IdleScreenContainer>
     </IdleScreenWrapper>
